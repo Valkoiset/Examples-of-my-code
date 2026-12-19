@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-19T11:25:18.357923Z",
+  "_captured_run_id": "r_f62bd78add92428da7bd2f42c8a8d42d",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.VIN has 31 observations and 9 variables.",
+    "NOTE: The data set WORK.VIN3_DICT has 3 observations and 3 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

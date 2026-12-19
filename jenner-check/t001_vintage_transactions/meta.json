@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_vintage_transactions",
+  "source_file": "credit scoring.sas",
+  "source_blob_sha": "ea8045c0100a267971a0d64f90fbc4f50aaad9e4",
+  "source_commit": "f47c9702103a3252faf5322fb6d16c9d1ed20ff0",
+  "notes": "Step 1 of the credit-scoring vintage analysis (vin data step with intck/intnx roll-forward, sort, PROC MEANS max per application) run on a 12-row sample Transactions table in place of the course data library; libname path replaced by a local sample, line endings normalised."
+}

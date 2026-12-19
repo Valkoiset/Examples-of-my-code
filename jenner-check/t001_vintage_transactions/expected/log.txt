@@ -1,0 +1,84 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* sample Transactions table standing in for the course data library */
+4          libname inlib '.';
+NOTE: Libref INLIB was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_f62bd78add92428da7bd2f42c8a8d42d
+5          data inlib.Transactions;
+6          	length cid aid 8 product $3 fin_period period $6 status $1;
+7          	input cid aid product $ fin_period $ period $ status $ due_installments;
+8          	datalines;
+21         ;
+22         run;
+
+NOTE: The data set INLIB.TRANSACTIONS has 12 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+23
+24         %let Type = css;
+25         %let Type = ins;
+26
+27         /* creating vintage3 */
+28         data vin;
+29         	set inlib.Transactions;
+30         		/* intck provides intervals between dates */
+31                 /* calculate the difference between the current period and the initial one*/
+32         		seniority=intck('month',input(fin_period,yymmn6.),input(period,yymmn6.));
+33         		/* find those accounts, that have missed more than 3 installments*/
+34         		vin3=(due_installments>=3);
+35         	output;
+36         		/* clarify what b and c means */
+37         		if status in ('B','C') and period<='200812' then do;
+38         			/* calculate the difference between the current period and the last possible one  */
+39         			n_steps=intck('month',input(period,yymmn6.),input('200812',yymmn6.));
+40         				do i=1 to n_steps;
+41         					period=put(intnx('month',input(period,yymmn6.),1,'end'),yymmn6.);
+42         					seniority=intck('month',input(fin_period,yymmn6.),input(period,yymmn6.));
+43         					output;
+44         				end;
+45         		end;
+46         	/*select only installments*/
+47         	where product="&Type";
+48         	/* drop these variables because they were just used for a loop */
+49         	drop n_steps i;
+50         run;
+
+NOTE: There were 10 observations read from the data set INLIB.TRANSACTIONS.
+      WHERE product='ins';
+NOTE: The data set WORK.VIN has 31 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+51
+52         /* presort */
+53         proc sort data=vin;
+54         	by cid aid;
+55         run;
+NOTE: There were 31 observations read from the data set WORK.VIN.
+NOTE: The data set WORK.VIN has 31 observations and 9 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+56
+57         /* obtaining max vin3 per application. Meaning that customer has at least 1 occurence of vin3 */
+58         proc means data=vin noprint;
+59         	by cid aid;
+60         	var vin3;
+61         	output out=vin3_dict(drop= _FREQ_ _TYPE_) max()=vin3;
+62         run;
+NOTE: There were 31 observations read from the data set WORK.VIN.
+NOTE: The data set WORK.VIN3_DICT has 3 observations and 3 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
